@@ -18,6 +18,8 @@ Typing a game password on a phone keyboard every launch is slow. With **Battle.n
 
 Keep enough free storage for the game and updates. Use a reliable network for the first download. If a download stops, reopen the launcher and resume or repair it instead of deleting the app. The phone interface supports touch controls and can use a compatible physical keyboard or controller.
 
+With the touch trackpad off, a finger on the game itself works directly in **iOS** and **iOS on Duo** (and in **Automatic** on an iPhone). A quick tap is a left click where you touch, which selects a target. A finger held still for about half a second is a right click there, to attack, talk or loot; slide after the hold to turn your character. A finger that moves first turns the camera, and two fingers pinch to zoom.
+
 ## Login is refused (`BLZ51900003`)
 
 The game checks Battle.net's certificate against macOS's system root certificates, which

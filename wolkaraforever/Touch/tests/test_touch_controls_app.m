@@ -646,7 +646,10 @@ static void AKFixtureInputSource(void *context) {
     // in the argument domain, which is read before anything is written to disk. Standard is what
     // an absent key means, so the default run exercises that. It has to be set before the host
     // is made, because the controls read it once, when they are created.
-    BOOL mobileInterface = [NSProcessInfo.processInfo.arguments containsObject:@"--mobile-interface"];
+    // --duo-interface stores "iosduo", the value the launcher writes for "iOS on Duo": the same
+    // mobile interface, under the name every reader has to recognise.
+    BOOL duoInterface = [NSProcessInfo.processInfo.arguments containsObject:@"--duo-interface"];
+    BOOL mobileInterface = duoInterface || [NSProcessInfo.processInfo.arguments containsObject:@"--mobile-interface"];
     BOOL composerTestArgument = [NSProcessInfo.processInfo.arguments containsObject:@"--composer-test"] ||
         [NSProcessInfo.processInfo.arguments containsObject:@"--composer-qa"] ||
         [NSProcessInfo.processInfo.arguments containsObject:@"--composer-visual"];
@@ -657,7 +660,7 @@ static void AKFixtureInputSource(void *context) {
     {
         NSMutableDictionary *modes = [[NSUserDefaults.standardUserDefaults volatileDomainForName:NSArgumentDomain] mutableCopy];
         modes[@"AKChatDeliveryMode"] = composerTestArgument ? @"review" : @"classicDirect";
-        if (mobileInterface) modes[@"WolkaraForeverInterfaceModeV1"] = @"ios";
+        if (mobileInterface) modes[@"WolkaraForeverInterfaceModeV1"] = duoInterface ? @"iosduo" : @"ios";
         [NSUserDefaults.standardUserDefaults setVolatileDomain:modes forName:NSArgumentDomain];
     }
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--tracking-progress-test"]) {
@@ -831,6 +834,18 @@ static void AKFixtureInputSource(void *context) {
                     assert(fabs(resting.size.width - 252) < 1 && fabs(resting.size.height - 44) < 1);
                     assert([controls valueForKey:@"_toolbarHandle"] == nil);
                 }
+                // Direct touch is the host view's own switch: a tap clicks, a held finger
+                // right-clicks and two fingers zoom only where its pinch recognizer exists. It
+                // has to follow the same interface as the controls, the Duo's "iosduo" included.
+                UIPinchGestureRecognizer *pinch = [host valueForKey:@"_pinch"];
+                if (mobileInterface) {
+                    assert(pinch != nil && host.multipleTouchEnabled);
+                    assert(pinch.enabled == !controls.trackpadEnabled);
+                } else {
+                    assert(pinch == nil);
+                }
+                puts("DIRECT_TOUCH_INTERFACE_PASS: the host's tap, hold and pinch follow the interface the controls use.");
+                fflush(stdout);
             }
             [controls toggleKeyboard];
             if (!selfTest) {

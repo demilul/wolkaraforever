@@ -64,22 +64,25 @@ else
     if [[ " $* " != *" --self-test "* ]]; then
         set -- --self-test "$@"
     fi
-    # Both interfaces: the default (iPadOS, what every release through v1.0.7 has) and the
-    # mobile one the launcher selects with WolkaraForeverInterfaceModeV1.
-    for MODE in "" "--mobile-interface"; do
-        LOG="build/touch-controls-fixture/self-test${MODE:+-mobile}.log"
+    # Every interface: the default (iPadOS, what every release through v1.0.7 has), and the
+    # mobile one under both names the launcher stores in WolkaraForeverInterfaceModeV1 -
+    # "ios", and "iosduo" for iOS on Duo.
+    for MODE in "" "--mobile-interface" "--duo-interface"; do
+        SUFFIX=${MODE#--}; SUFFIX=${SUFFIX%-interface}; SUFFIX=${SUFFIX:+-$SUFFIX}
+        LOG="build/touch-controls-fixture/self-test$SUFFIX.log"
         # simctl may report success even when the app aborts an assertion, so the log decides.
         fixture_launch "$LOG" org.tolkara.tests.touch-controls "$@" $MODE
         grep -q 'TOUCH_UI_SELF_TEST_PASS:' "$LOG"
+        grep -q 'DIRECT_TOUCH_INTERFACE_PASS:' "$LOG"
         # The Composer's card and a real guest, in the same interface: the assertions the state
         # machine's own fixture cannot make because it has no window.
-        CLOG="build/touch-controls-fixture/composer${MODE:+-mobile}.log"
+        CLOG="build/touch-controls-fixture/composer$SUFFIX.log"
         fixture_launch "$CLOG" org.tolkara.tests.touch-controls --composer-test $MODE
         grep -q 'TOUCH_UI_SELF_TEST_PASS: the Composer card' "$CLOG"
         # The same card at an accessibility text size: it has to grow rather than clip, and the
         # editor has to keep its height. UIKit reads the category from this launch argument, so
         # this is the player's own setting, not a stub.
-        ALOG="build/touch-controls-fixture/composer${MODE:+-mobile}-dynamic-type.log"
+        ALOG="build/touch-controls-fixture/composer$SUFFIX-dynamic-type.log"
         fixture_launch "$ALOG" org.tolkara.tests.touch-controls \
             --composer-test $MODE -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
         grep -q 'TOUCH_UI_SELF_TEST_PASS: the Composer card' "$ALOG"

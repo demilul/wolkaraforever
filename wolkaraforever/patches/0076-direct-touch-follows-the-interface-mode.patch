@@ -1,0 +1,45 @@
+# WolkaraForever layer patch 0076 - direct touch follows the interface mode, the Duo included
+#
+# Why: 0055 turned on the mobile interface's direct touch (a tap is a left click, a held
+# finger a right click, a second finger a pinch zoom) only when the stored mode was the
+# string "ios". The launcher later learned "iosduo" for the iPhone Duo and "auto", and the
+# touch controls follow both through AKInterfaceModeIsMobile(), but the host view still
+# compared the string. On a Duo set to "iOS on Duo" the controls were mobile while a finger
+# stayed the single left button of the iPadOS interface: holding on a target did nothing
+# and two fingers did not zoom. The host view now asks the same reader as everything else,
+# so the launcher, the controls and the host cannot disagree about which interface is on.
+#
+# Applies to: translation/AppKit/AppKit.m (after 0055, 0063 and 0065).
+# Upstream: no (InterfaceMode is a WolkaraForever overlay).
+#
+--- a/translation/AppKit/AppKit.m
++++ b/translation/AppKit/AppKit.m
+@@ -11,6 +11,7 @@
+ #import "AKPerformanceOverlay.h"
+ #import "BatterySaverPolicy.h"
+ #import "BatterySaverIdle.h"
++#import "InterfaceMode.h"
+ #import <GameController/GameController.h>
+ #import <objc/message.h>
+ #import <objc/runtime.h>
+@@ -289,13 +290,14 @@
+ - (BOOL)ak_needsTrackingEvents;
+ @end
+ 
+-// The interface the user chose: "ios" is the mobile (iPhone/Duo) arrangement, anything
+-// else - including a missing or hand-edited value - is iPadOS, the interface every release
+-// through v1.0.7 has had. Read on each use, so a value written between two guests in one
+-// process is seen by the second. The launcher owns the key; the layer only reads it.
++// The interface the user chose, decided by the one reader the launcher and the touch controls
++// use: "ios", "iosduo", and "auto" on a phone are the mobile arrangement; anything else -
++// including a missing or hand-edited value - is iPadOS, the interface every release through
++// v1.0.7 has had. Comparing the stored string to "ios" here left the Duo's own choice without
++// tap, hold or pinch while its controls were already mobile. Read on each use, so a value
++// written between two guests in one process is seen by the second.
+ static BOOL AKMobileInterface(void) {
+-    id value = [NSUserDefaults.standardUserDefaults objectForKey:@"WolkaraForeverInterfaceModeV1"];
+-    return [value isKindOfClass:NSString.class] && [(NSString *)value isEqualToString:@"ios"];
++    return AKInterfaceModeIsMobile();
+ }
+ 
+ @implementation AKHostView { CGPoint _last; NSEventModifierFlags _mods; BOOL _pressedRight, _pressedLeft, _pointerInside, _softwareCursor; UIImageView *_cursorView; UIPointerInteraction *_pointer; UIPointerStyle *_gamePointerStyle; unsigned _hoverUpdates, _pointerUpdates, _cursorVisibilityReasons; NSTimeInterval _pointerReportTime; CGPoint _cursorHotSpot;
