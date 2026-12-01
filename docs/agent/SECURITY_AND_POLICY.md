@@ -8,7 +8,7 @@ Developer service, Local signing, and External JIT have separate executable-memo
 
 ## Experimental browser sign-in
 
-The opt-in Forever browser-login path is off by default. It uses a dedicated nonpersistent WebKit store; never read, log, export, or persist its cookies, credentials, callbacks, or tickets. No script injection, native password bridge, desktop credential access, executable modification, or authentication weakening is permitted.
+The opt-in Forever browser-login path is off by default. It uses a dedicated nonpersistent WebKit store, with one exception the player chooses: **Remember sign-in** (off by default, confirmed with what it exposes) uses a dedicated persistent store of its own, never the add-on browser's, opened only after a device-owner check (Touch ID, Face ID or the passcode) and removed by forgetting it, **Clear sign-in data**, or disabling the feature. Never read, log, or export its cookies, credentials, callbacks, or tickets, and never persist callbacks or tickets. No script injection, native password bridge, desktop credential access, executable modification, or authentication weakening is permitted.
 
 A valid result stays in process memory until the immediate Forever start, then is handed to the game once through its required launch preferences. Clear those preferences after consumption, game return, timeout, disable, explicit clear, or process start. Tests must use fabricated tickets and isolated preference domains.
 

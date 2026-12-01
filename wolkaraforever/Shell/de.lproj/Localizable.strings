@@ -887,7 +887,7 @@
 "login.status.off" = "Aus";
 "login.status.on" = "An";
 "login.title" = "Battle.net-Anmeldung (experimentell)";
-"login.explanation" = "Experimentelle Kompatibilitätsfunktion. Dies ist nicht der normale Anmeldeweg von WolkaraForever. Passwort und Authenticator bleiben auf der offiziellen Battle.net-Website; der Launcher speichert keine Browsersitzung und kein Startticket. Nutzung auf eigenes Risiko.";
+"login.explanation" = "Experimentelle Kompatibilitätsfunktion. Dies ist nicht der normale Anmeldeweg von WolkaraForever. Passwort und Authenticator bleiben auf der offiziellen Battle.net-Website; der Launcher speichert keine Browsersitzung und kein Startticket, außer du wählst „Anmeldung merken“. Nutzung auf eigenes Risiko.";
 "login.enable" = "Experimentelle Anmeldung aktivieren";
 "login.disable" = "Experimentelle Anmeldung deaktivieren";
 "login.clear" = "Anmeldedaten löschen";
@@ -895,12 +895,22 @@
 "login.enable.message" = "Diese optionale Funktion übergibt ein einmaliges Anmeldeergebnis nur beim Drücken von Spielen an Forever. Sie kann ohne Vorwarnung nicht mehr funktionieren. Sie ersetzt nicht die normale Anmeldung im Spiel. Nutzung auf eigenes Risiko.";
 "login.enable.confirm" = "Ich verstehe — aktivieren";
 "login.cleared.title" = "Anmeldedaten gelöscht";
-"login.cleared.message" = "Die Browser-Sitzung im Speicher, jedes ausstehende Startticket und das gesicherte Passwort wurden entfernt.";
+"login.cleared.message" = "Die Browsersitzung (im Speicher und, falls gemerkt, auf diesem Gerät), jedes ausstehende Startticket und das gesicherte Passwort wurden entfernt.";
 "login.failed" = "Die Anmeldung wurde nicht abgeschlossen. Abbrechen und erneut versuchen.";
 
 /* ---- Saved game password, experimental Battle.net login ---- */
 "login.status.onSaved" = "An · Passwort gesichert";
 "login.savedPassword.signIn" = "Mit dem gesicherten Passwort anmelden";
+"login.status.onRemembered" = "An · Anmeldung gemerkt";
+"login.remember.enable" = "Anmeldung merken (%@)";
+"login.remember.disable" = "Gemerkte Anmeldung vergessen";
+"login.remember.passcode" = "Code";
+"login.remember.title" = "Battle.net-Anmeldung merken?";
+"login.remember.message" = "Die Battle.net-Browsersitzung bleibt auf diesem Gerät gespeichert, damit „Spielen“ ohne erneute Abfrage von Passwort und Authenticator anmelden kann. Vor jeder Verwendung verlangt dieses Gerät %@. Wer das bestehen kann, kann das Spiel mit deinem Account starten. „Gemerkte Anmeldung vergessen“, „Anmeldedaten löschen“ oder „Experimentelle Anmeldung deaktivieren“ entfernt sie.";
+"login.remember.confirm" = "Merken";
+"login.remember.reason" = "Mit der gemerkten Battle.net-Sitzung anmelden";
+"login.remember.forgotten.title" = "Gemerkte Anmeldung vergessen";
+"login.remember.forgotten.message" = "Die auf diesem Gerät gespeicherte Browsersitzung wurde entfernt. Beim nächsten „Spielen“ werden Passwort und Authenticator wieder abgefragt.";
 "login.savedPassword.forget" = "Gesichertes Passwort löschen";
 "login.savedPassword.forgotten.title" = "Gesichertes Passwort gelöscht";
 "login.savedPassword.forgotten.message" = "Das auf diesem Gerät gesicherte Passwort wurde gelöscht. Das Spiel fragt es erneut ab.";

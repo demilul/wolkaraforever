@@ -891,7 +891,7 @@
 "login.status.off" = "Désactivée";
 "login.status.on" = "Activée";
 "login.title" = "Connexion Battle.net (expérimentale)";
-"login.explanation" = "Fonction de compatibilité expérimentale. Ce n’est pas le parcours de connexion normal de WolkaraForever. Votre mot de passe et votre authentificateur restent sur le site officiel Battle.net ; le lanceur ne conserve ni session web ni ticket de lancement. Utilisez-la à vos risques.";
+"login.explanation" = "Fonction de compatibilité expérimentale. Ce n’est pas le parcours de connexion normal de WolkaraForever. Votre mot de passe et votre authentificateur restent sur le site officiel Battle.net ; le lanceur ne conserve ni session web ni ticket de lancement, sauf si vous choisissez Mémoriser la connexion. Utilisez-la à vos risques.";
 "login.enable" = "Activer la connexion expérimentale";
 "login.disable" = "Désactiver la connexion expérimentale";
 "login.clear" = "Effacer les données de connexion";
@@ -899,12 +899,22 @@
 "login.enable.message" = "Cette fonction optionnelle transmet un résultat de connexion à usage unique à Forever seulement après avoir choisi Jouer. Elle peut cesser de fonctionner sans préavis. Elle ne remplace pas la connexion normale dans le jeu. Utilisez-la à vos risques.";
 "login.enable.confirm" = "Je comprends — activer";
 "login.cleared.title" = "Données de connexion effacées";
-"login.cleared.message" = "La session web en mémoire, tout ticket de lancement en attente et le mot de passe enregistré ont été supprimés.";
+"login.cleared.message" = "La session web (en mémoire et, si elle est mémorisée, sur cet appareil), tout ticket de lancement en attente et le mot de passe enregistré ont été supprimés.";
 "login.failed" = "La connexion ne s’est pas terminée. Annulez et réessayez.";
 
 /* ---- Saved game password, experimental Battle.net login ---- */
 "login.status.onSaved" = "Activé · mot de passe enregistré";
 "login.savedPassword.signIn" = "Se connecter avec le mot de passe enregistré";
+"login.status.onRemembered" = "Activé · connexion mémorisée";
+"login.remember.enable" = "Mémoriser la connexion (%@)";
+"login.remember.disable" = "Oublier la connexion mémorisée";
+"login.remember.passcode" = "code";
+"login.remember.title" = "Mémoriser la connexion Battle.net ?";
+"login.remember.message" = "La session web Battle.net est conservée sur cet appareil, pour que Jouer puisse se connecter sans redemander votre mot de passe ni votre authentificateur. Avant chaque utilisation, cet appareil demande %@. Toute personne qui peut le fournir peut lancer le jeu avec votre compte. Oublier la connexion mémorisée, Effacer les données de connexion ou Désactiver la connexion expérimentale la supprime.";
+"login.remember.confirm" = "Mémoriser";
+"login.remember.reason" = "Se connecter à Battle.net avec la session mémorisée";
+"login.remember.forgotten.title" = "Connexion mémorisée oubliée";
+"login.remember.forgotten.message" = "La session web conservée sur cet appareil a été supprimée. Le prochain Jouer redemandera votre mot de passe et votre authentificateur.";
 "login.savedPassword.forget" = "Oublier le mot de passe enregistré";
 "login.savedPassword.forgotten.title" = "Mot de passe enregistré oublié";
 "login.savedPassword.forgotten.message" = "Le mot de passe conservé sur cet appareil a été supprimé. Le jeu le redemandera.";

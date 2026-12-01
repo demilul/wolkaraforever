@@ -1,6 +1,7 @@
 #import "WoWViewController.h"
 #import "Client.h"
 #import "BattleNetBrowser.h"
+#import "BattleNetRememberedSignIn.h"
 #import "BattleNetSavedPassword.h"
 #import "BattleNetSession.h"
 #import "AddonManager.h"
@@ -1130,6 +1131,7 @@ static dispatch_queue_t TKForeverUIQueue(void) {
     // The row says whether the feature is on, and, when it is, whether a password is kept for it:
     // that is the one thing about this feature a person needs to see without opening the sheet.
     NSString *browserLoginState=!browserLoginOn ? @"login.status.off"
+        : [TKBattleNetRememberedSignIn hasSession] ? @"login.status.onRemembered"
         : ([TKBattleNetSavedPassword hasSavedPassword] ? @"login.status.onSaved" : @"login.status.on");
     [self configureButton:_browserLoginButton title:WKLocalizedFormat(@"login.row",
         WKLocalized(browserLoginState)) filled:NO];
@@ -1411,10 +1413,24 @@ static dispatch_queue_t TKForeverUIQueue(void) {
         [sheet addAction:[UIAlertAction actionWithTitle:WKLocalized(@"login.disable") style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) {
             [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"WoWBrowserLogin"];
             WKLog("battle-login", @"experimental login disabled");
-            // The password was kept for this feature; it goes with it.
+            // The password and the remembered sign-in were kept for this feature; they go with it.
             [TKBattleNetSavedPassword forget];
+            [TKBattleNetRememberedSignIn setEnabled:NO];
             [self clearBrowserLoginDataWithMessage:YES];
         }]];
+        // Remembering the browser session is a choice of its own inside this feature: off by
+        // default, confirmed with what it exposes, and undone here or by Clear sign-in data.
+        if ([TKBattleNetRememberedSignIn enabled]) {
+            [sheet addAction:[UIAlertAction actionWithTitle:WKLocalized(@"login.remember.disable")
+                style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) {
+                [self forgetRememberedSignIn];
+            }]];
+        } else {
+            [sheet addAction:[UIAlertAction actionWithTitle:WKLocalizedFormat(@"login.remember.enable",
+                [self ownerCheckName]) style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+                [self rememberSignIn];
+            }]];
+        }
     } else {
         [sheet addAction:[UIAlertAction actionWithTitle:WKLocalized(@"login.enable") style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
             [self enableBrowserLogin];
@@ -1431,14 +1447,64 @@ static dispatch_queue_t TKForeverUIQueue(void) {
     }]];
     [self presentSheet:sheet anchor:_browserLoginButton];
 }
+// What the owner check will ask for on this device, in the app's words: the biometry's own
+// name, or the passcode when none is enrolled.
+- (NSString *)ownerCheckName {
+    return [TKBattleNetRememberedSignIn biometryName] ?: WKLocalized(@"login.remember.passcode");
+}
+- (void)rememberSignIn {
+    UIAlertController *warning=[UIAlertController alertControllerWithTitle:WKLocalized(@"login.remember.title")
+        message:WKLocalizedFormat(@"login.remember.message", [self ownerCheckName])
+        preferredStyle:UIAlertControllerStyleAlert];
+    [warning addAction:[UIAlertAction actionWithTitle:WKLocalized(@"common.cancel") style:UIAlertActionStyleCancel handler:nil]];
+    [warning addAction:[UIAlertAction actionWithTitle:WKLocalized(@"login.remember.confirm") style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+        [TKBattleNetRememberedSignIn setEnabled:YES];
+        [self render];
+    }]];
+    [self presentSheet:warning anchor:_browserLoginButton];
+}
+- (void)forgetRememberedSignIn {
+    if (_browserSignInPresented) return;
+    _browserSignInPresented=YES;
+    [TKBattleNetRememberedSignIn setEnabled:NO];
+    [TKBattleNetBrowser forgetRememberedSignInWithCompletion:^{
+        self->_browserSignInPresented=NO;
+        [self render];
+        [self presentMessage:WKLocalized(@"login.remember.forgotten.title")
+                     message:WKLocalized(@"login.remember.forgotten.message")];
+    }];
+}
 - (void)browserSignIn {
+    if (self.presentedViewController || ![self browserLoginAllowed] ||
+        _installation.state!=TKWoWInstallationReady || ![_installation.app.profile isEqual:@"wow-forever"]) return;
+    if ([TKBattleNetRememberedSignIn hasSession]) {
+        // A remembered session signs in without the password or the authenticator, so it is
+        // opened only for the device owner. Refused, the sign-in still happens - in memory, as if
+        // nothing were remembered - and the remembered session stays as it was.
+        _browserSignInPresented=YES;
+        NSUInteger generation=_generation;
+        __weak typeof(self) weakSelf=self;
+        [TKBattleNetRememberedSignIn unlockWithReason:WKLocalized(@"login.remember.reason") completion:^(BOOL unlocked) {
+            typeof(self) self=weakSelf;
+            if (!self) return;
+            self->_browserSignInPresented=NO;
+            if (generation!=self->_generation) return;
+            [self presentBrowserSignInRemembered:unlocked];
+        }];
+        return;
+    }
+    // Remembering on but nothing kept yet: this sign-in is the one that establishes it.
+    [self presentBrowserSignInRemembered:[TKBattleNetRememberedSignIn enabled]];
+}
+- (void)presentBrowserSignInRemembered:(BOOL)remembered {
     if (self.presentedViewController || ![self browserLoginAllowed] ||
         _installation.state!=TKWoWInstallationReady || ![_installation.app.profile isEqual:@"wow-forever"]) return;
     _browserSignInPresented=YES;
     WKLog("battle-login", @"presenting sign-in browser");
     [TKBattleNetSession clear];
     NSUInteger generation=_generation;
-    TKBattleNetBrowser *browser=[[TKBattleNetBrowser alloc] initWithRegion:_region locale:_locale];
+    TKBattleNetBrowser *browser=[[TKBattleNetBrowser alloc] initWithRegion:_region locale:_locale
+                                                               remembered:remembered];
     __weak typeof(self) weakSelf=self;
     browser.completion=^(BOOL received) {
         typeof(self) self=weakSelf;

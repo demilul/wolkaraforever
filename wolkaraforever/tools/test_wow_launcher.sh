@@ -19,6 +19,13 @@ xcrun clang -fobjc-arc -Wall -Wextra -Werror -O1 -g \
     launcher/WoW/BattleNetSavedPassword.m launcher/App/WolkaraForeverLog.m tests/test_battlenet_saved_password.m \
     -o build/wow-launcher/test_battlenet_saved_password
 build/wow-launcher/test_battlenet_saved_password
+# The remembered browser session: the choice, the session flag, forgetting, and the owner check
+# (Touch ID, Face ID or the passcode) that has to pass before the session is opened.
+xcrun clang -fobjc-arc -Wall -Wextra -Werror -O1 -g \
+    -fsanitize=address,undefined -fno-omit-frame-pointer -framework Foundation -framework LocalAuthentication \
+    launcher/WoW/BattleNetRememberedSignIn.m launcher/App/WolkaraForeverLog.m tests/test_battlenet_remembered_signin.m \
+    -o build/wow-launcher/test_battlenet_remembered_signin
+build/wow-launcher/test_battlenet_remembered_signin
 xcrun clang -fobjc-arc -Wall -Wextra -Werror -O1 -g \
     -fsanitize=address,undefined -fno-omit-frame-pointer -framework Foundation -lz \
     launcher/WoW/Manifest.m launcher/WoW/CASC.m launcher/WoW/Client.m tests/test_wow_manifest.m \

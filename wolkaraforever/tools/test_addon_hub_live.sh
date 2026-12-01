@@ -106,7 +106,7 @@ xcrun swiftc $SFLAGS -O -I "$OBJ" "${objects[@]}" "$OBJ/ZIPFoundation.o" \
     "$OBJ/TolkaraLayer.o" \
     -framework Foundation -framework UIKit -framework QuartzCore -framework CoreGraphics \
     -framework Security -framework UniformTypeIdentifiers -framework GameController \
-    -framework AVFAudio -framework Speech -framework WebKit -framework CryptoKit -lz \
+    -framework AVFAudio -framework Speech -framework WebKit -framework CryptoKit -framework LocalAuthentication -lz \
     -o "$APP/AddonHubLive"
 
 cat > "$APP/Info.plist" <<'PLIST'

@@ -1,4 +1,5 @@
 #import "BattleNetBrowser.h"
+#import "BattleNetRememberedSignIn.h"
 #import "BattleNetSession.h"
 #import "../App/WKLocalization.h"
 #import "../App/WolkaraForeverLog.h"
@@ -10,6 +11,7 @@
 @implementation TKBattleNetBrowser {
     NSString *_region;
     NSString *_locale;
+    BOOL _remembered;
     WKWebView *_web;
     BOOL _finished;
     BOOL _trustedMainNavigation;
@@ -19,25 +21,51 @@
 
 + (WKWebsiteDataStore *)signInDataStore {
     // Isolated from add-on browsing and kept in memory only (hardened local build):
-    // the Battle.net web session can mint new launch tickets, so it is never written
-    // to disk and ends with this process. WebKit owns the cookies; the launcher never
-    // reads or exports their values. One store per process so a cancelled attempt
+    // the Battle.net web session can mint new launch tickets, so by default it is never
+    // written to disk and ends with this process. WebKit owns the cookies; the launcher
+    // never reads or exports their values. One store per process so a cancelled attempt
     // can be retried without signing in again.
     static WKWebsiteDataStore *store;
     static dispatch_once_t once;
     dispatch_once(&once, ^{ store=WKWebsiteDataStore.nonPersistentDataStore; });
     return store;
 }
++ (WKWebsiteDataStore *)rememberedDataStore {
+    // The one exception, chosen by the player: a persistent store of its own, still isolated
+    // from add-on browsing, opened only after the owner check in the launcher. WebKit keeps it in
+    // the app's container; the launcher still never reads or exports a cookie.
+    static WKWebsiteDataStore *store;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        store=[WKWebsiteDataStore dataStoreForIdentifier:[TKBattleNetRememberedSignIn storeIdentifier]];
+    });
+    return store;
+}
++ (void)removeDataIn:(WKWebsiteDataStore *)store group:(dispatch_group_t)group {
+    dispatch_group_enter(group);
+    [store removeDataOfTypes:WKWebsiteDataStore.allWebsiteDataTypes modifiedSince:NSDate.distantPast
+           completionHandler:^{ dispatch_group_leave(group); }];
+}
 + (void)clearSavedSignInWithCompletion:(void (^)(void))completion {
     [TKBattleNetSession clear];
-    [[self signInDataStore] removeDataOfTypes:WKWebsiteDataStore.allWebsiteDataTypes
-                              modifiedSince:NSDate.distantPast completionHandler:completion];
+    [TKBattleNetRememberedSignIn forget];
+    dispatch_group_t group=dispatch_group_create();
+    [self removeDataIn:[self signInDataStore] group:group];
+    [self removeDataIn:[self rememberedDataStore] group:group];
+    dispatch_group_notify(group, dispatch_get_main_queue(), completion);
+}
++ (void)forgetRememberedSignInWithCompletion:(void (^)(void))completion {
+    [TKBattleNetRememberedSignIn forget];
+    dispatch_group_t group=dispatch_group_create();
+    [self removeDataIn:[self rememberedDataStore] group:group];
+    dispatch_group_notify(group, dispatch_get_main_queue(), completion);
 }
 
-- (instancetype)initWithRegion:(NSString *)region locale:(NSString *)locale {
+- (instancetype)initWithRegion:(NSString *)region locale:(NSString *)locale remembered:(BOOL)remembered {
     if ((self=[super init])) {
         _region=[region.lowercaseString copy];
         _locale=[locale copy];
+        _remembered=remembered;
     }
     return self;
 }
@@ -50,7 +78,9 @@
         initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(cancel)];
     WKWebViewConfiguration *configuration=[WKWebViewConfiguration new];
     // No injected scripts, password storage or JavaScript bridge.
-    configuration.websiteDataStore=[TKBattleNetBrowser signInDataStore];
+    configuration.websiteDataStore=_remembered ? [TKBattleNetBrowser rememberedDataStore]
+                                               : [TKBattleNetBrowser signInDataStore];
+    WKLog("battle-login", @"browser store: %@", _remembered ? @"remembered" : @"in memory");
     _web=[[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
     _web.navigationDelegate=self;
     _web.translatesAutoresizingMaskIntoConstraints=NO;
@@ -87,6 +117,8 @@
     [_web removeFromSuperview];
     _web=nil;
     if (!received) [TKBattleNetSession clear];
+    // A sign-in that completed in the remembered store is what the next Play can reuse.
+    if (received && _remembered) [TKBattleNetRememberedSignIn sessionEstablished];
     WKLog("battle-login", @"browser closed: %@", received?@"accepted result":@"no result");
     void (^completion)(BOOL)=self.completion;
     self.completion=nil;
